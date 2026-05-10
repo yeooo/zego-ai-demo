@@ -1,9 +1,11 @@
+# -*- coding: utf-8 -*-
 # Tests for each module
-# Run: pytest tests/ -v
+# Run: cd mvp-ecommerce-video && python tests/test_modules.py
 
 import sys
 import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 
 def test_script_generator():
     from src.script_generator import generate_script
@@ -14,22 +16,25 @@ def test_script_generator():
         duration=30,
     )
     assert len(script) > 10
-    print(f"Script: {script}")
+    print("Script OK:", script[:50])
+
 
 def test_tts_generator():
     from src.tts_generator import generate_tts
     import tempfile
     with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as f:
         output = f.name
-    # This will fail without API key, which is expected
+    # Expected to fail without API key
     try:
         generate_tts("Hello world", output, provider="minimax")
-    except ValueError as e:
-        print(f"Expected error (no API key): {e}")
+    except (ValueError, KeyError) as e:
+        print("Expected error (no API key):", str(e)[:60])
+
 
 def test_video_merger():
     from src.video_merger import has_ffmpeg
-    print(f"FFmpeg available: {has_ffmpeg()}")
+    print("FFmpeg available:", has_ffmpeg())
+
 
 if __name__ == "__main__":
     print("Running tests...")
